@@ -190,7 +190,7 @@ export function Roster() {
               title={t('Drag or select employee')}
               style={{display:'flex',alignItems:'center',gap:9,minWidth:0,minHeight:52,padding:'8px 10px',borderRadius:9,border:`1px solid ${active?employeeColor:C.border}`,borderLeft:`4px solid ${employeeColor}`,background:active?`${employeeColor}12`:C.card,color:C.text,cursor:'grab',textAlign:'left',fontFamily:'inherit',touchAction:'manipulation'}}>
               <span style={{width:34,height:34,display:'grid',placeItems:'center',borderRadius:'50%',background:employeeColor,color:'#fff',fontSize:11,fontWeight:800,flexShrink:0}}>{initials(employee.name)}</span>
-              <span style={{minWidth:0,display:'flex',flexDirection:'column',gap:3}}><span style={{fontSize:13,fontWeight:750,whiteSpace:'normal',overflowWrap:'anywhere',lineHeight:1.2}}>{employee.name}</span><span style={{fontSize:11,fontWeight:700,color:employeeColor}}>{t(roleLabel)}{active?' · '+t('Selected'):''}</span></span>
+              <span style={{minWidth:0,display:'flex',flexDirection:'column',gap:3}}><span className="roster-person-name" title={employee.name} style={{fontSize:12,fontWeight:750}}>{employee.name}</span><span style={{fontSize:10,fontWeight:700,color:employeeColor}}>{t(roleLabel)}{active?' · '+t('Selected'):''}</span></span>
             </button>;
           })}
           {filteredEmployees.length===0&&<div style={{gridColumn:'1 / -1',padding:12,color:C.muted,fontSize:12}}>{t('No employees found')}</div>}
@@ -237,7 +237,7 @@ export function Roster() {
                           return emp ? (
                             <div key={sl.empId} style={{display:"flex",flexDirection:"column",gap:7,border:`1px solid ${employeeColor}45`,borderLeft:`4px solid ${employeeColor}`,borderRadius:8,background:ps.bg+"16",padding:"9px 9px"}}>
                               <div style={{display:'flex',alignItems:'flex-start',gap:6}}>
-                                <div style={{flex:1,minWidth:0,fontSize:14,fontWeight:850,color:C.text,whiteSpace:'normal',overflowWrap:'anywhere',lineHeight:1.25}}>{emp.name}</div>
+                                <div className="roster-person-name" title={emp.name} style={{flex:1,minWidth:0,fontSize:12,fontWeight:850,color:C.text}}>{emp.name}</div>
                                 <button onClick={()=>removeSlot(dk,activeSite,sl.empId)} aria-label={t("Remove {name}",{name:emp.name})} title={t("Remove shift")}
                                   style={{width:34,height:34,background:C.card,border:`1px solid ${C.border}`,borderRadius:8,cursor:"pointer",color:C.muted,fontSize:18,lineHeight:1,fontFamily:"inherit",flexShrink:0,touchAction:'manipulation'}}>×</button>
                               </div>
@@ -248,7 +248,7 @@ export function Roster() {
                             </div>
                           ) : null;
                         })}
-                        {assigned<7&&<button type="button" aria-label={dayActionLabel} className={`roster-assign-action${selectedEmployee?' is-ready':''}`} onClick={()=>openAssignment(dk)}><Plus size={16} aria-hidden="true"/><span>{selectedEmployee?t('Assign selected employee'):t('Choose employee and shift')}</span></button>}
+                        {assigned<7&&<button type="button" aria-label={dayActionLabel} className={`roster-assign-action${selectedEmployee?' is-ready':''}`} onClick={()=>openAssignment(dk)}><Plus size={16} aria-hidden="true"/><span>{selectedEmployee?t('Assign'):t('+ Add shift')}</span></button>}
                       </div>
                     </div>
                   );
@@ -354,7 +354,7 @@ export function Roster() {
                                 {t("Day off")}
                               </div>
 
-                              <button type="button" aria-label={selectedEmployee?t('Assign selected employee on {date}',{date:`${DOW[lang][d.getDay()]}, ${d.getDate()} ${MONTHS[lang][d.getMonth()]}`}):t('Choose employee and shift on {date}',{date:`${DOW[lang][d.getDay()]}, ${d.getDate()} ${MONTHS[lang][d.getMonth()]}`})} className={`roster-assign-action${selectedEmployee?' is-ready':''}`} onClick={event=>{event.stopPropagation();openAssignment(dk);}}><Plus size={15} aria-hidden="true"/><span>{selectedEmployee?t('Assign selected employee'):t('Choose employee and shift')}</span></button>
+                              <button type="button" aria-label={selectedEmployee?t('Assign selected employee on {date}',{date:`${DOW[lang][d.getDay()]}, ${d.getDate()} ${MONTHS[lang][d.getMonth()]}`}):t('Choose employee and shift on {date}',{date:`${DOW[lang][d.getDay()]}, ${d.getDate()} ${MONTHS[lang][d.getMonth()]}`})} className={`roster-assign-action${selectedEmployee?' is-ready':''}`} onClick={event=>{event.stopPropagation();openAssignment(dk);}}><Plus size={15} aria-hidden="true"/><span>{selectedEmployee?t('Assign'):t('+ Add shift')}</span></button>
                             </div>
                           ) : (
                             <div style={{display:"flex",flexDirection:"column",gap:7}}>
@@ -385,7 +385,7 @@ export function Roster() {
                                       </div>
 
                                       <div style={{minWidth:0,flex:1}}>
-                                        <div style={{fontSize:14,fontWeight:800,color:C.text,whiteSpace:'normal',overflowWrap:'anywhere',lineHeight:1.2}}>{emp.name}</div>
+                                        <div className="roster-person-name" title={emp.name} style={{fontSize:12,fontWeight:800,color:C.text}}>{emp.name}</div>
                                         <div style={{marginTop:4}}><Badge label={t(emp.role==='cleaner'?'Cleaner':emp.role==='security'?'Security':'Supervisor')} color={employeeColor}/></div>
                                       </div>
 
@@ -412,7 +412,7 @@ export function Roster() {
                                   </div>
                                 ) : null;
                               })}
-                              {(roster[dk]?.[activeSite]||[]).length<7&&<button type="button" aria-label={selectedEmployee?t('Assign selected employee on {date}',{date:`${DOW[lang][d.getDay()]}, ${d.getDate()} ${MONTHS[lang][d.getMonth()]}`}):t('Choose employee and shift on {date}',{date:`${DOW[lang][d.getDay()]}, ${d.getDate()} ${MONTHS[lang][d.getMonth()]}`})} className={`roster-assign-action${selectedEmployee?' is-ready':''}`} onClick={event=>{event.stopPropagation();openAssignment(dk);}}><Plus size={15} aria-hidden="true"/><span>{selectedEmployee?t('Assign selected employee'):t('Choose employee and shift')}</span></button>}
+                              {(roster[dk]?.[activeSite]||[]).length<7&&<button type="button" aria-label={selectedEmployee?t('Assign selected employee on {date}',{date:`${DOW[lang][d.getDay()]}, ${d.getDate()} ${MONTHS[lang][d.getMonth()]}`}):t('Choose employee and shift on {date}',{date:`${DOW[lang][d.getDay()]}, ${d.getDate()} ${MONTHS[lang][d.getMonth()]}`})} className={`roster-assign-action${selectedEmployee?' is-ready':''}`} onClick={event=>{event.stopPropagation();openAssignment(dk);}}><Plus size={15} aria-hidden="true"/><span>{selectedEmployee?t('Assign'):t('+ Add shift')}</span></button>}
                             </div>
                           )}
                         </td>

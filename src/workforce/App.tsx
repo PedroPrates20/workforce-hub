@@ -91,10 +91,9 @@ export default function WorkforceApp() {
     void getCurrentAccount().then(account => setUser(account)).catch(() => setUser(null)).finally(() => setAuthLoaded(true));
   }, []);
 
-  // Prefer the shared Cloudflare D1 demo directory when the Worker binding exists.
-  // The browser-local demo remains available for local previews without Cloudflare.
+  // Keep the presentation demo isolated on fictional local records.
   useEffect(() => {
-    if (!DEMO_MODE && !user) return;
+    if (DEMO_MODE || !user) return;
     void getSharedDirectory().then(directory => {
       if (!directory.configured) return;
       setEmployees(directory.employees);
@@ -182,8 +181,7 @@ export default function WorkforceApp() {
     setUser(current => {
       if (!current) return null;
       const matchingEmployee = employees.find(employee => employee.id === current.id);
-      if (matchingEmployee) return matchingEmployee;
-      return DEMO_MODE ? null : current;
+      return matchingEmployee ?? current;
     });
   }, [employees]);
 

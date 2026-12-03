@@ -5,13 +5,13 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { Card } from '../components/Card';
 import { Stat } from '../components/Stat';
 import { Badge } from '../components/Badge';
-import { C, PROFILES, SHIFT_PRESETS, fmt, initials, roleColor, stampColor } from '../constants';
+import { C, DEMO_MODE, PROFILES, SHIFT_PRESETS, fmt, initials, roleColor, stampColor } from '../constants';
 
 export function Dashboard() {
   const {user,employees,sites,swaps,roster} = useApp();
   const {lang,t} = useI18n();
   const isMobile = useIsMobile();
-  const emp = employees.find(e=>e.id===user.id) ?? (user.role==='admin' ? {
+  const emp = employees.find(e=>e.id===user.id) ?? (user.role==='admin' || DEMO_MODE ? {
     ...user,
     phone:'',
     address:'',

@@ -190,6 +190,10 @@ button { touch-action: manipulation; }
   padding: 3px 6px; border-radius: 999px; background: #e8661c;
   color: #fff; font-size: 9px; font-weight: 850; line-height: 1.2;
 }
+.roster-person-name {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  overflow: hidden; overflow-wrap: anywhere; line-height: 1.2; word-break: normal;
+}
 .roster-assign-action {
   display: flex; align-items: center; justify-content: center; gap: 6px;
   width: 100%; min-height: 42px; box-sizing: border-box; padding: 8px;
