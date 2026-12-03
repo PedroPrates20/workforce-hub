@@ -225,7 +225,7 @@ export default function WorkforceApp() {
           if (DEMO_MODE) { setUser(null); return; }
           void logoutAccount().catch(() => undefined).finally(() => setUser(null));
         }} />
-        <main className="pt-14 md:pt-0" style={{ flex: 1, minWidth: 0 }}>
+        <main className="pt-14 lg:pt-0" style={{ flex: 1, minWidth: 0 }}>
           <TabComponent />
         </main>
       </div>

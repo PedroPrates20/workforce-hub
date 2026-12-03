@@ -74,14 +74,14 @@ export function Sidebar({ lang, setLang, onLogout }: { lang: Lang; setLang: (l: 
   return (
     <>
       {/* Mobile top bar */}
-      <div className="md:hidden fixed top-0 inset-x-0 z-40 h-14 bg-nav text-nav-foreground flex items-center justify-between px-4">
+      <div className="lg:hidden fixed top-0 inset-x-0 z-40 h-14 bg-nav text-nav-foreground flex items-center justify-between px-4">
         <BrandLogo />
         <button onClick={() => setMobileOpen(true)} className="flex items-center gap-2 h-10 px-4 rounded-md border border-nav-border text-sm font-semibold">
           <Menu className="size-5" /> {tr('Menu')}
         </button>
       </div>
       {mobileOpen && (
-        <div className="md:hidden fixed inset-0 z-50 bg-nav text-nav-foreground flex flex-col">
+        <div className="lg:hidden fixed inset-0 z-50 bg-nav text-nav-foreground flex flex-col">
           <div className="h-14 flex items-center justify-between px-4 border-b border-nav-border">
             <BrandLogo />
             <button onClick={() => setMobileOpen(false)} className="flex items-center gap-2 h-10 px-4 rounded-md border border-nav-border text-sm font-semibold">
@@ -93,7 +93,7 @@ export function Sidebar({ lang, setLang, onLogout }: { lang: Lang; setLang: (l: 
       )}
 
       {/* Desktop sidebar */}
-      <aside className={`hidden md:flex flex-col sticky top-0 h-screen shrink-0 bg-nav text-nav-foreground transition-[width] ${collapsed ? 'w-[72px]' : 'w-60'}`}>
+      <aside className={`hidden lg:flex flex-col sticky top-0 h-screen shrink-0 bg-nav text-nav-foreground transition-[width] ${collapsed ? 'w-[72px]' : 'w-60'}`}>
         <div className={`h-16 flex items-center gap-2 px-3 border-b border-nav-border ${collapsed ? 'flex-col justify-center h-auto py-3' : 'justify-between'}`}>
           <BrandLogo />
           <button onClick={toggle} aria-label={collapsed ? tr('Expand menu') : tr('Collapse menu')}
