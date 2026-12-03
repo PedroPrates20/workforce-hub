@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { DragEvent } from 'react';
+import { Plus } from 'lucide-react';
 import type { RosterStaffFilter } from '../types';
 import { useApp, useI18n } from '../context/AppContext';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -75,6 +76,11 @@ export function Roster() {
     if(rosterView==='employees')setActiveEmployee(employeeId);
     setModal({siteId:activeSite,dayKey,employeeId});
   };
+  const openAssignment=(dayKey:string)=>{
+    if(selectedEmployee){scheduleEmployeeOnDay(selectedEmployee,dayKey);return;}
+    if(rosterView==='employees'&&activeEmployee){scheduleEmployeeOnDay(activeEmployee,dayKey);return;}
+    setModal({siteId:activeSite,dayKey});
+  };
   const handleCalendarDrop=(event:DragEvent,dayKey:string)=>{
     event.preventDefault();
     const employeeId=event.dataTransfer.getData('text/plain');
@@ -112,7 +118,7 @@ export function Roster() {
     <div className="workforce-page" style={{padding:24, maxWidth:1500, margin:"0 auto"}}>
       {showEmail && <EmailPreviewModal employeeRoleFilter={staffFilter} onClose={()=>setShowEmail(false)}/>}
 
-      <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",gap:16,marginBottom:20,flexWrap:"wrap"}}>
+      <div className="roster-page-header" style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",gap:16,marginBottom:20,flexWrap:"wrap"}}>
         <div>
           <div style={{fontSize:22,fontWeight:800,color:C.text,letterSpacing:"-0.3px"}}>{t("Shift Roster")}</div>
           <div style={{fontSize:13,color:C.muted,marginTop:4}}>
@@ -122,6 +128,7 @@ export function Roster() {
 
         <button
           onClick={()=>setShowEmail(true)}
+          className="roster-send-button"
           style={{
             background:C.gold,color:"#fff",border:"none",borderRadius:8,
             padding:"10px 18px",fontWeight:700,fontSize:13,cursor:"pointer",
@@ -161,16 +168,17 @@ export function Roster() {
         <div style={{fontSize:11,color:C.muted,marginLeft:"auto",textAlign:"right"}}>{t("Drop employee on a day · Maximum 7 shifts per day")}</div>
       </div>
 
-      <section aria-labelledby="available-roster-employees" style={{position:'sticky',top:isMobile?6:10,zIndex:30,padding:isMobile?10:14,marginBottom:18,background:C.card,border:`1px solid ${C.border}`,borderRadius:10,boxShadow:'0 6px 18px rgba(27,38,56,.10)'}}>
-        <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',gap:12,flexWrap:'wrap',marginBottom:10}}>
+      <section aria-labelledby="available-roster-employees" className="roster-employee-panel" style={{position:'sticky',top:isMobile?62:10,zIndex:30,padding:isMobile?10:14,marginBottom:18,background:C.card,border:`1px solid ${C.border}`,borderRadius:10,boxShadow:'0 6px 18px rgba(27,38,56,.10)'}}>
+        <div className="roster-employee-header" style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',gap:12,flexWrap:'wrap',marginBottom:10}}>
           <div>
             <h2 id="available-roster-employees" style={{margin:0,fontSize:14,fontWeight:800,color:C.text}}>{t('Available employees')} <span style={{fontSize:11,fontWeight:600,color:C.muted}}>({filteredEmployees.length})</span></h2>
             <div style={{fontSize:11,color:C.muted,marginTop:4}}>{t('Drag an employee to a day, or select one and click or tap a date.')}</div>
           </div>
-          <input value={employeeFilter} onChange={event=>setEmployeeFilter(event.target.value)} placeholder={t('Filter employees...')} aria-label={t('Filter employees...')} style={{width:'min(100%,300px)',height:38,boxSizing:'border-box',padding:'0 11px',border:`1px solid ${C.border}`,borderRadius:8,background:C.card,color:C.text,fontSize:12,fontFamily:'inherit',outlineColor:C.gold}} />
+          <input value={employeeFilter} onChange={event=>setEmployeeFilter(event.target.value)} placeholder={t('Filter employees...')} aria-label={t('Filter employees...')} style={{width:'min(100%,300px)',height:42,boxSizing:'border-box',padding:'0 11px',border:`1px solid ${C.border}`,borderRadius:8,background:C.card,color:C.text,fontSize:14,fontFamily:'inherit',outlineColor:C.gold}} />
         </div>
         {dropNotice&&<div role="alert" style={{fontSize:11,color:C.red,marginBottom:9}}>{dropNotice}</div>}
-        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(min(100%,190px),1fr))',gap:7,maxHeight:isMobile?'min(24dvh, 210px)':210,overflowY:'auto',padding:2}}>
+        {selectedEmployee&&<div role="status" aria-live="polite" className="roster-selected-hint">{t('Selected for assignment')}: <strong>{employees.find(employee=>employee.id===selectedEmployee)?.name}</strong> · {t('Tap a day to assign')}</div>}
+        <div className="roster-employee-grid" style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(min(100%,190px),1fr))',gap:8,maxHeight:isMobile?'min(32dvh, 260px)':220,overflowY:'auto',padding:2}}>
           {filteredEmployees.map(employee=>{
             const employeeColor=roleColor(employee.role,employee.id);
             const active=selectedEmployee===employee.id;
@@ -179,9 +187,10 @@ export function Roster() {
               onDragStart={event=>{event.dataTransfer.setData('text/plain',employee.id);event.dataTransfer.effectAllowed='copy';setSelectedEmployee(employee.id);setDropNotice('');}}
               onClick={()=>{setSelectedEmployee(active?'':employee.id);if(rosterView==='employees')setActiveEmployee(employee.id);setDropNotice('');}}
               aria-pressed={active|| (rosterView==='employees'&&activeEmployee===employee.id)}
-              style={{display:'flex',alignItems:'center',gap:8,minWidth:0,padding:'8px 9px',borderRadius:8,border:`1px solid ${active?employeeColor:C.border}`,borderLeft:`4px solid ${employeeColor}`,background:active?`${employeeColor}12`:C.card,color:C.text,cursor:'grab',textAlign:'left',fontFamily:'inherit'}}>
-              <span style={{width:29,height:29,display:'grid',placeItems:'center',borderRadius:'50%',background:employeeColor,color:'#fff',fontSize:10,fontWeight:800,flexShrink:0}}>{initials(employee.name)}</span>
-              <span style={{minWidth:0,display:'flex',flexDirection:'column',gap:2}}><span style={{fontSize:11,fontWeight:700,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{employee.name}</span><span style={{fontSize:9,fontWeight:700,color:employeeColor}}>{t(roleLabel)}{active?' · '+t('Selected'):''}</span></span>
+              title={t('Drag or select employee')}
+              style={{display:'flex',alignItems:'center',gap:9,minWidth:0,minHeight:52,padding:'8px 10px',borderRadius:9,border:`1px solid ${active?employeeColor:C.border}`,borderLeft:`4px solid ${employeeColor}`,background:active?`${employeeColor}12`:C.card,color:C.text,cursor:'grab',textAlign:'left',fontFamily:'inherit',touchAction:'manipulation'}}>
+              <span style={{width:34,height:34,display:'grid',placeItems:'center',borderRadius:'50%',background:employeeColor,color:'#fff',fontSize:11,fontWeight:800,flexShrink:0}}>{initials(employee.name)}</span>
+              <span style={{minWidth:0,display:'flex',flexDirection:'column',gap:3}}><span style={{fontSize:13,fontWeight:750,whiteSpace:'normal',overflowWrap:'anywhere',lineHeight:1.2}}>{employee.name}</span><span style={{fontSize:11,fontWeight:700,color:employeeColor}}>{t(roleLabel)}{active?' · '+t('Selected'):''}</span></span>
             </button>;
           })}
           {filteredEmployees.length===0&&<div style={{gridColumn:'1 / -1',padding:12,color:C.muted,fontSize:12}}>{t('No employees found')}</div>}
@@ -189,53 +198,57 @@ export function Roster() {
       </section>
 
       {/* Calendar */}
-      {isMobile ? (
-        <div style={{display:"flex",flexDirection:"column",gap:16}}>
+      <div className="roster-calendar-compact" style={{display:"flex",flexDirection:"column",gap:18}}>
           {weeks.map((week, weekIndex) => (
             <div key={weekIndex}>
-              <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:8,padding:"0 2px"}}>
-                <div style={{fontSize:12,fontWeight:800,color:C.text,textTransform:"uppercase",letterSpacing:"0.5px"}}>{t("Week {n}",{n:weekIndex+1})}</div>
+              <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8,marginBottom:9,padding:"0 2px",flexWrap:'wrap'}}>
+                <div style={{fontSize:13,fontWeight:850,color:C.text,textTransform:"uppercase",letterSpacing:"0.4px"}}>{t("Week {n}",{n:weekIndex+1})}</div>
                 <div style={{fontSize:12,color:C.muted}}>{formatWeekRange(week)}</div>
               </div>
-              <div style={{display:"flex",flexDirection:"column",gap:8}}>
+              <div className="roster-day-grid">
                 {week.map(d=>{
                   const dk=fmt(d);
                   const slots=slotsFor(dk,activeSite);
                   const we=[0,6].includes(d.getDay());
+                  const today=dk===fmt(new Date());
+                  const dateLabel=`${DOW[lang][d.getDay()]}, ${d.getDate()} ${MONTHS[lang][d.getMonth()]}`;
+                  const assigned=roster[dk]?.[activeSite]?.length??0;
+                  const dayActionLabel=selectedEmployee?t('Assign selected employee on {date}',{date:dateLabel}):t('Choose employee and shift on {date}',{date:dateLabel});
                   return (
-                    <div key={dk} data-drop-target={dropTarget===dk||undefined}
+                    <div key={dk} aria-current={today?'date':undefined} data-drop-target={dropTarget===dk||undefined}
                       onDragOver={event=>{event.preventDefault();event.dataTransfer.dropEffect='copy';setDropTarget(dk);}}
                       onDragEnter={event=>{event.preventDefault();setDropTarget(dk);}}
                       onDragLeave={event=>{if(!event.currentTarget.contains(event.relatedTarget as Node|null))setDropTarget('');}}
                       onDrop={event=>handleCalendarDrop(event,dk)}
-                      onClick={event=>{if((event.target as HTMLElement).closest('button'))return;if(selectedEmployee)scheduleEmployeeOnDay(selectedEmployee,dk);}}
-                      style={{background:dropTarget===dk?`${C.gold}12`:we?"#fffaf4":C.card,border:`1px ${dropTarget===dk?'dashed':'solid'} ${dropTarget===dk?C.gold:C.border}`,boxShadow:dropTarget===dk?`inset 0 0 0 2px ${C.gold}35`:undefined,borderRadius:10,padding:"10px 12px",display:"flex",gap:12,alignItems:"flex-start",cursor:selectedEmployee?'pointer':'default'}}>
-                      <div style={{width:44,textAlign:"center",flexShrink:0}}>
-                        <div style={{fontSize:10,fontWeight:800,color:we?"#c46b00":C.muted,textTransform:"uppercase"}}>{DOW[lang][d.getDay()]}</div>
-                        <div style={{fontSize:20,fontWeight:800,color:we?"#c46b00":C.text}}>{d.getDate()}</div>
-                        <div style={{fontSize:9,color:C.muted}}>{MONTHS[lang][d.getMonth()]}</div>
+                      style={{background:dropTarget===dk?`${C.gold}12`:today?`${C.gold}0b`:we?"#fffaf4":C.card,border:`1px ${dropTarget===dk?'dashed':'solid'} ${dropTarget===dk?C.gold:today?C.gold:C.border}`,boxShadow:dropTarget===dk?`inset 0 0 0 2px ${C.gold}35`:today?`inset 0 3px ${C.gold}`:undefined,borderRadius:11,padding:10,minWidth:0,display:"flex",flexDirection:"column",gap:9}}>
+                      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:5,paddingBottom:7,borderBottom:`1px solid ${C.border}`}}>
+                        <div style={{minWidth:0}}>
+                          <div style={{fontSize:11,fontWeight:850,color:today?C.gold:we?"#a35b00":C.muted,textTransform:"uppercase",letterSpacing:'.3px'}}>{DOW[lang][d.getDay()]}</div>
+                          <div style={{display:'flex',alignItems:'baseline',gap:4}}><span style={{fontSize:22,fontWeight:900,lineHeight:1.1,color:today?C.gold:we?"#a35b00":C.text}}>{d.getDate()}</span><span style={{fontSize:11,color:C.muted}}>{MONTHS[lang][d.getMonth()]}</span></div>
+                        </div>
+                        <div style={{display:'flex',flexDirection:'column',alignItems:'flex-end',gap:4}}>{today&&<span className="roster-today-tag">{t('Today')}</span>}<span style={{fontSize:10,fontWeight:750,color:assigned?C.gold:C.muted,whiteSpace:'nowrap'}}>{t('{n} assigned',{n:assigned})}</span></div>
                       </div>
-                      <div style={{flex:1,minWidth:0,display:"flex",flexDirection:"column",gap:6}}>
-                        {slots.length===0 && <div style={{fontSize:12,fontStyle:"italic",color:C.muted,paddingTop:2}}>{t("Day off")}</div>}
+                      <div style={{display:'flex',minWidth:0,flexDirection:'column',gap:7,flex:1}}>
+                        {slots.length===0 && <div style={{fontSize:12,fontStyle:"italic",color:C.muted,padding:'4px 2px'}}>{t("Day off")}</div>}
                         {slots.map(sl=>{
                           const emp=employees.find(e=>e.id===sl.empId);
                           const ps=getShiftPreset(sl.start)!;
                           const employeeColor=emp?roleColor(emp.role,emp.id):ps.color;
                           return emp ? (
-                            <div key={sl.empId} style={{display:"flex",flexDirection:"column",gap:7,border:`1px solid ${employeeColor}45`,borderLeft:`4px solid ${employeeColor}`,borderRadius:8,background:ps.bg+"16",padding:"8px 10px"}}>
-                              <div style={{display:'flex',alignItems:'flex-start',gap:8}}>
-                                <div style={{flex:1,minWidth:0,fontSize:15,fontWeight:800,color:C.text,whiteSpace:'normal',overflowWrap:'anywhere',lineHeight:1.25}}>{emp.name}</div>
+                            <div key={sl.empId} style={{display:"flex",flexDirection:"column",gap:7,border:`1px solid ${employeeColor}45`,borderLeft:`4px solid ${employeeColor}`,borderRadius:8,background:ps.bg+"16",padding:"9px 9px"}}>
+                              <div style={{display:'flex',alignItems:'flex-start',gap:6}}>
+                                <div style={{flex:1,minWidth:0,fontSize:14,fontWeight:850,color:C.text,whiteSpace:'normal',overflowWrap:'anywhere',lineHeight:1.25}}>{emp.name}</div>
                                 <button onClick={()=>removeSlot(dk,activeSite,sl.empId)} aria-label={t("Remove {name}",{name:emp.name})} title={t("Remove shift")}
-                                  style={{width:30,height:30,background:"none",border:`1px solid ${C.border}`,borderRadius:8,cursor:"pointer",color:C.muted,fontSize:17,lineHeight:1,fontFamily:"inherit",flexShrink:0}}>×</button>
+                                  style={{width:34,height:34,background:C.card,border:`1px solid ${C.border}`,borderRadius:8,cursor:"pointer",color:C.muted,fontSize:18,lineHeight:1,fontFamily:"inherit",flexShrink:0,touchAction:'manipulation'}}>×</button>
                               </div>
-                              <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,flexWrap:'wrap'}}>
+                              <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:6,flexWrap:'wrap'}}>
                                 <Badge label={t(emp.role==='cleaner'?'Cleaner':emp.role==='security'?'Security':'Supervisor')} color={employeeColor}/>
-                                <div style={{fontSize:14,fontWeight:800,color:ps.color}}>{sl.start}–{sl.end}</div>
+                                <div style={{fontSize:14,fontWeight:850,color:ps.color,whiteSpace:'nowrap'}}>{sl.start}–{sl.end}</div>
                               </div>
                             </div>
                           ) : null;
                         })}
-                        {(roster[dk]?.[activeSite]||[]).length<7&&<div style={{width:'100%',minHeight:34,display:'grid',placeItems:'center',boxSizing:'border-box',border:`1px dashed ${dropTarget===dk?C.gold:C.border}`,borderRadius:8,color:selectedEmployee?C.gold:C.muted,fontSize:10,fontWeight:700}}>{selectedEmployee?t('Click or tap to assign selected employee'):t('Drop an employee here')}</div>}
+                        {assigned<7&&<button type="button" aria-label={dayActionLabel} className={`roster-assign-action${selectedEmployee?' is-ready':''}`} onClick={()=>openAssignment(dk)}><Plus size={16} aria-hidden="true"/><span>{selectedEmployee?t('Assign selected employee'):t('Choose employee and shift')}</span></button>}
                       </div>
                     </div>
                   );
@@ -244,7 +257,7 @@ export function Roster() {
             </div>
           ))}
         </div>
-      ) : (
+      <div className="roster-calendar-wide">
       <div style={{display:"flex",flexDirection:"column",gap:18}}>
         {weeks.map((week, weekIndex) => (
           <div key={weekIndex}>
@@ -319,7 +332,7 @@ export function Roster() {
                           onDragEnter={event=>{event.preventDefault();setDropTarget(dk);}}
                           onDragLeave={event=>{if(!event.currentTarget.contains(event.relatedTarget as Node|null))setDropTarget('');}}
                           onDrop={event=>handleCalendarDrop(event,dk)}
-                          onClick={event=>{if((event.target as HTMLElement).closest('button'))return;if(selectedEmployee)scheduleEmployeeOnDay(selectedEmployee,dk);}}
+                          onClick={event=>{if((event.target as HTMLElement).closest('button'))return;openAssignment(dk);}}
                           style={{
                           padding:"10px",verticalAlign:"top",
                           background:dropTarget===dk?`${C.gold}12`:we?"#fffaf4":C.card,
@@ -341,7 +354,7 @@ export function Roster() {
                                 {t("Day off")}
                               </div>
 
-                              <div style={{minHeight:30,width:'100%',display:'grid',placeItems:'center',boxSizing:'border-box',border:`1px dashed ${dropTarget===dk?C.gold:C.border}`,borderRadius:7,color:selectedEmployee?C.gold:C.muted,fontSize:10,fontWeight:700}}>{selectedEmployee?t('Click or tap to assign selected employee'):t('Drop an employee here')}</div>
+                              <button type="button" aria-label={selectedEmployee?t('Assign selected employee on {date}',{date:`${DOW[lang][d.getDay()]}, ${d.getDate()} ${MONTHS[lang][d.getMonth()]}`}):t('Choose employee and shift on {date}',{date:`${DOW[lang][d.getDay()]}, ${d.getDate()} ${MONTHS[lang][d.getMonth()]}`})} className={`roster-assign-action${selectedEmployee?' is-ready':''}`} onClick={event=>{event.stopPropagation();openAssignment(dk);}}><Plus size={15} aria-hidden="true"/><span>{selectedEmployee?t('Assign selected employee'):t('Choose employee and shift')}</span></button>
                             </div>
                           ) : (
                             <div style={{display:"flex",flexDirection:"column",gap:7}}>
@@ -399,7 +412,7 @@ export function Roster() {
                                   </div>
                                 ) : null;
                               })}
-                              {(roster[dk]?.[activeSite]||[]).length<7&&<div style={{minHeight:30,width:'100%',display:'grid',placeItems:'center',boxSizing:'border-box',border:`1px dashed ${dropTarget===dk?C.gold:C.border}`,borderRadius:7,color:selectedEmployee?C.gold:C.muted,fontSize:10,fontWeight:700}}>{selectedEmployee?t('Click or tap to assign selected employee'):t('Drop an employee here')}</div>}
+                              {(roster[dk]?.[activeSite]||[]).length<7&&<button type="button" aria-label={selectedEmployee?t('Assign selected employee on {date}',{date:`${DOW[lang][d.getDay()]}, ${d.getDate()} ${MONTHS[lang][d.getMonth()]}`}):t('Choose employee and shift on {date}',{date:`${DOW[lang][d.getDay()]}, ${d.getDate()} ${MONTHS[lang][d.getMonth()]}`})} className={`roster-assign-action${selectedEmployee?' is-ready':''}`} onClick={event=>{event.stopPropagation();openAssignment(dk);}}><Plus size={15} aria-hidden="true"/><span>{selectedEmployee?t('Assign selected employee'):t('Choose employee and shift')}</span></button>}
                             </div>
                           )}
                         </td>
@@ -412,7 +425,7 @@ export function Roster() {
           </div>
         ))}
       </div>
-      )}
+      </div>
 
       {modal && (
         <ShiftModal

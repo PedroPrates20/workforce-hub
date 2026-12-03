@@ -175,3 +175,55 @@ button { touch-action: manipulation; }
   .workforce-head  { flex-wrap: wrap !important; gap: 10px !important; }
   input, select, textarea { font-size: 16px !important; } /* evita zoom automático no iPhone */
 }
+
+/* Roster: compact, touch-friendly calendar for phones and tablets. */
+.roster-calendar-compact { display: none !important; }
+.roster-calendar-wide { display: block; min-width: 0; }
+.roster-day-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.roster-selected-hint {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px;
+  margin: 0 0 9px; padding: 9px 11px; border: 1px solid #e8661c55;
+  border-radius: 8px; background: #e8661c12; color: #85420f;
+  font-size: 12px; line-height: 1.4;
+}
+.roster-today-tag {
+  padding: 3px 6px; border-radius: 999px; background: #e8661c;
+  color: #fff; font-size: 9px; font-weight: 850; line-height: 1.2;
+}
+.roster-assign-action {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  width: 100%; min-height: 42px; box-sizing: border-box; padding: 8px;
+  border: 1px dashed #e8661c88; border-radius: 8px; background: #fff;
+  color: #a34a0d; font-family: inherit; font-size: 12px; font-weight: 700; line-height: 1.3; cursor: pointer;
+  text-align: center; touch-action: manipulation;
+}
+.roster-assign-action:hover, .roster-assign-action:focus-visible { background: #fff4eb; border-style: solid; }
+.roster-assign-action.is-ready { border-style: solid; background: #e8661c; color: #fff; }
+.roster-assign-action.is-ready:hover, .roster-assign-action.is-ready:focus-visible { background: #c94e0b; }
+
+@media (max-width: 1199px) {
+  .roster-calendar-compact { display: flex !important; }
+  .roster-calendar-wide { display: none !important; }
+  .roster-page-header { align-items: center !important; margin-bottom: 14px !important; }
+  .roster-send-button { min-height: 44px; padding: 10px 14px !important; }
+  .roster-employee-panel { top: 10px !important; }
+  .roster-employee-grid { max-height: 230px !important; }
+  .roster-day-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (max-width: 767px) {
+  .roster-page-header { align-items: stretch !important; }
+  .roster-send-button { width: 100%; }
+  .roster-employee-panel { top: 62px !important; padding: 10px !important; }
+  .roster-employee-header { flex-direction: column; }
+  .roster-employee-header > input { width: 100% !important; }
+  .roster-employee-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; max-height: min(32dvh, 260px) !important; }
+  .roster-employee-grid button { min-height: 58px !important; padding: 8px !important; }
+  .roster-day-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .roster-assign-action { min-height: 46px; font-size: 11px; }
+}
+
+@media (min-width: 520px) and (max-width: 767px) {
+  .roster-day-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .roster-employee-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+}
