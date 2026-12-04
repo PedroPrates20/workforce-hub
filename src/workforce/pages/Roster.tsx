@@ -6,6 +6,7 @@ import { useApp, useI18n } from '../context/AppContext';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { DOW, MONTHS, localeOf } from '../i18n';
 import { ShiftModal } from '../components/ShiftModal';
+import { RepeatScheduleModal, type RepeatedSchedule } from '../components/RepeatScheduleModal';
 import { EmailPreviewModal } from '../components/EmailPreviewModal';
 import { Badge } from '../components/Badge';
 import { C, SHIFT_PRESETS, DAYS14, fmt, initials, roleColor } from '../constants';
@@ -30,6 +31,7 @@ export function Roster() {
   const [dropNotice, setDropNotice] = useState("");
   const [modal, setModal] = useState<{siteId:string; dayKey:string; employeeId?:string}|null>(null);
   const [showEmail,setShowEmail]=useState(false);
+  const [showRepeatSchedule,setShowRepeatSchedule]=useState(false);
 
   useEffect(()=>{
     if(sites.length>0&&!sites.some(item=>item.id===activeSite))setActiveSite(sites[0].id);
@@ -81,6 +83,28 @@ export function Roster() {
     if(rosterView==='employees'&&activeEmployee){scheduleEmployeeOnDay(activeEmployee,dayKey);return;}
     setModal({siteId:activeSite,dayKey});
   };
+  const applyRepeatedSchedule=({employeeIds,dayKeys,start,end}:RepeatedSchedule)=>{
+    const updatedRoster={...roster};
+    let added=0;
+    let alreadyAssigned=0;
+    let dailyLimitSkipped=0;
+    for(const dayKey of dayKeys){
+      const currentDay={...updatedRoster[dayKey]||{}};
+      const slots=[...(currentDay[activeSite]||[])];
+      for(const employeeId of employeeIds){
+        if(!staffMatches(employeeId))continue;
+        if(slots.some(slot=>slot.empId===employeeId)){alreadyAssigned+=1;continue;}
+        if(slots.length>=7){dailyLimitSkipped+=1;continue;}
+        slots.push({empId:employeeId,start,end});
+        added+=1;
+      }
+      currentDay[activeSite]=slots;
+      updatedRoster[dayKey]=currentDay;
+    }
+    setRoster(updatedRoster);
+    setDropNotice(t('Repeat schedule result: {added} added, {already} already assigned, {limit} skipped at daily limit.',{added,already:alreadyAssigned,limit:dailyLimitSkipped}));
+    setShowRepeatSchedule(false);
+  };
   const handleCalendarDrop=(event:DragEvent,dayKey:string)=>{
     event.preventDefault();
     const employeeId=event.dataTransfer.getData('text/plain');
@@ -117,6 +141,7 @@ export function Roster() {
   return (
     <div className="workforce-page" style={{padding:24, maxWidth:1500, margin:"0 auto"}}>
       {showEmail && <EmailPreviewModal employeeRoleFilter={staffFilter} onClose={()=>setShowEmail(false)}/>}
+      {showRepeatSchedule&&<RepeatScheduleModal employees={rosterEmployees} staffFilter={staffFilter} preselectedEmployeeId={selectedEmployee||undefined} siteName={site.name} onClose={()=>setShowRepeatSchedule(false)} onApply={applyRepeatedSchedule}/>}
 
       <div className="roster-page-header" style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",gap:16,marginBottom:20,flexWrap:"wrap"}}>
         <div>
@@ -177,7 +202,7 @@ export function Roster() {
           <input value={employeeFilter} onChange={event=>setEmployeeFilter(event.target.value)} placeholder={t('Filter employees...')} aria-label={t('Filter employees...')} style={{width:'min(100%,300px)',height:42,boxSizing:'border-box',padding:'0 11px',border:`1px solid ${C.border}`,borderRadius:8,background:C.card,color:C.text,fontSize:14,fontFamily:'inherit',outlineColor:C.gold}} />
         </div>
         {dropNotice&&<div role="alert" style={{fontSize:11,color:C.red,marginBottom:9}}>{dropNotice}</div>}
-        {selectedEmployee&&<div role="status" aria-live="polite" className="roster-selected-hint">{t('Selected for assignment')}: <strong>{employees.find(employee=>employee.id===selectedEmployee)?.name}</strong> · {t('Tap a day to assign')}</div>}
+        {selectedEmployee&&<div role="status" aria-live="polite" className="roster-selected-hint"><span>{t('Selected for assignment')}: <strong>{employees.find(employee=>employee.id===selectedEmployee)?.name}</strong> · {t('Tap a day to assign')}</span><button type="button" onClick={()=>setShowRepeatSchedule(true)} style={{display:'inline-flex',alignItems:'center',justifyContent:'center',gap:5,minHeight:36,padding:'6px 10px',border:0,borderRadius:7,background:C.gold,color:'#fff',fontFamily:'inherit',fontSize:11,fontWeight:800,cursor:'pointer',touchAction:'manipulation'}}><Plus size={14} aria-hidden="true"/>{t('Repeat schedule')}</button></div>}
         <div className="roster-employee-grid" style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(min(100%,190px),1fr))',gap:8,maxHeight:isMobile?'min(32dvh, 260px)':220,overflowY:'auto',padding:2}}>
           {filteredEmployees.map(employee=>{
             const employeeColor=roleColor(employee.role,employee.id);
