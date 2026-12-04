@@ -171,8 +171,8 @@ export function Roster() {
       <section aria-labelledby="available-roster-employees" className="roster-employee-panel" style={{position:'sticky',top:isMobile?62:10,zIndex:30,padding:isMobile?10:14,marginBottom:18,background:C.card,border:`1px solid ${C.border}`,borderRadius:10,boxShadow:'0 6px 18px rgba(27,38,56,.10)'}}>
         <div className="roster-employee-header" style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',gap:12,flexWrap:'wrap',marginBottom:10}}>
           <div>
-            <h2 id="available-roster-employees" style={{margin:0,fontSize:14,fontWeight:800,color:C.text}}>{t('Available employees')} <span style={{fontSize:11,fontWeight:600,color:C.muted}}>({filteredEmployees.length})</span></h2>
-            <div style={{fontSize:11,color:C.muted,marginTop:4}}>{t('Drag an employee to a day, or select one and click or tap a date.')}</div>
+            <h2 id="available-roster-employees" style={{margin:0,fontSize:13,fontWeight:800,color:C.text}}>{t('Available employees')} <span style={{fontSize:10,fontWeight:600,color:C.muted}}>({filteredEmployees.length})</span></h2>
+            <div style={{fontSize:10,color:C.muted,marginTop:4}}>{t('Drag an employee to a day, or select one and click or tap a date.')}</div>
           </div>
           <input value={employeeFilter} onChange={event=>setEmployeeFilter(event.target.value)} placeholder={t('Filter employees...')} aria-label={t('Filter employees...')} style={{width:'min(100%,300px)',height:42,boxSizing:'border-box',padding:'0 11px',border:`1px solid ${C.border}`,borderRadius:8,background:C.card,color:C.text,fontSize:14,fontFamily:'inherit',outlineColor:C.gold}} />
         </div>
@@ -188,9 +188,9 @@ export function Roster() {
               onClick={()=>{setSelectedEmployee(active?'':employee.id);if(rosterView==='employees')setActiveEmployee(employee.id);setDropNotice('');}}
               aria-pressed={active|| (rosterView==='employees'&&activeEmployee===employee.id)}
               title={t('Drag or select employee')}
-              style={{display:'flex',alignItems:'center',gap:9,minWidth:0,minHeight:52,padding:'8px 10px',borderRadius:9,border:`1px solid ${active?employeeColor:C.border}`,borderLeft:`4px solid ${employeeColor}`,background:active?`${employeeColor}12`:C.card,color:C.text,cursor:'grab',textAlign:'left',fontFamily:'inherit',touchAction:'manipulation'}}>
-              <span style={{width:34,height:34,display:'grid',placeItems:'center',borderRadius:'50%',background:employeeColor,color:'#fff',fontSize:11,fontWeight:800,flexShrink:0}}>{initials(employee.name)}</span>
-              <span style={{minWidth:0,display:'flex',flexDirection:'column',gap:3}}><span className="roster-person-name" title={employee.name} style={{fontSize:12,fontWeight:750}}>{employee.name}</span><span style={{fontSize:10,fontWeight:700,color:employeeColor}}>{t(roleLabel)}{active?' · '+t('Selected'):''}</span></span>
+              style={{display:'flex',alignItems:'center',gap:8,minWidth:0,minHeight:46,padding:'6px 8px',borderRadius:9,border:`1px solid ${active?employeeColor:C.border}`,borderLeft:`4px solid ${employeeColor}`,background:active?`${employeeColor}12`:C.card,color:C.text,cursor:'grab',textAlign:'left',fontFamily:'inherit',touchAction:'manipulation'}}>
+              <span style={{width:28,height:28,display:'grid',placeItems:'center',borderRadius:'50%',background:employeeColor,color:'#fff',fontSize:10,fontWeight:800,flexShrink:0}}>{initials(employee.name)}</span>
+              <span style={{minWidth:0,display:'flex',flexDirection:'column',gap:2}}><span className="roster-person-name" title={employee.name} style={{fontSize:11,fontWeight:750}}>{employee.name}</span><span style={{fontSize:9,fontWeight:700,color:employeeColor}}>{t(roleLabel)}{active?' · '+t('Selected'):''}</span></span>
             </button>;
           })}
           {filteredEmployees.length===0&&<div style={{gridColumn:'1 / -1',padding:12,color:C.muted,fontSize:12}}>{t('No employees found')}</div>}
@@ -223,8 +223,8 @@ export function Roster() {
                       style={{background:dropTarget===dk?`${C.gold}12`:today?`${C.gold}0b`:we?"#fffaf4":C.card,border:`1px ${dropTarget===dk?'dashed':'solid'} ${dropTarget===dk?C.gold:today?C.gold:C.border}`,boxShadow:dropTarget===dk?`inset 0 0 0 2px ${C.gold}35`:today?`inset 0 3px ${C.gold}`:undefined,borderRadius:11,padding:10,minWidth:0,display:"flex",flexDirection:"column",gap:9}}>
                       <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:5,paddingBottom:7,borderBottom:`1px solid ${C.border}`}}>
                         <div style={{minWidth:0}}>
-                          <div style={{fontSize:11,fontWeight:850,color:today?C.gold:we?"#a35b00":C.muted,textTransform:"uppercase",letterSpacing:'.3px'}}>{DOW[lang][d.getDay()]}</div>
-                          <div style={{display:'flex',alignItems:'baseline',gap:4}}><span style={{fontSize:22,fontWeight:900,lineHeight:1.1,color:today?C.gold:we?"#a35b00":C.text}}>{d.getDate()}</span><span style={{fontSize:11,color:C.muted}}>{MONTHS[lang][d.getMonth()]}</span></div>
+                          <div style={{fontSize:10,fontWeight:850,color:today?C.gold:we?"#a35b00":C.muted,textTransform:"uppercase",letterSpacing:'.3px'}}>{DOW[lang][d.getDay()]}</div>
+                          <div style={{display:'flex',alignItems:'baseline',gap:4}}><span style={{fontSize:19,fontWeight:900,lineHeight:1.1,color:today?C.gold:we?"#a35b00":C.text}}>{d.getDate()}</span><span style={{fontSize:10,color:C.muted}}>{MONTHS[lang][d.getMonth()]}</span></div>
                         </div>
                         <div style={{display:'flex',flexDirection:'column',alignItems:'flex-end',gap:4}}>{today&&<span className="roster-today-tag">{t('Today')}</span>}<span style={{fontSize:10,fontWeight:750,color:assigned?C.gold:C.muted,whiteSpace:'nowrap'}}>{t('{n} assigned',{n:assigned})}</span></div>
                       </div>
@@ -237,13 +237,13 @@ export function Roster() {
                           return emp ? (
                             <div key={sl.empId} style={{display:"flex",flexDirection:"column",gap:7,border:`1px solid ${employeeColor}45`,borderLeft:`4px solid ${employeeColor}`,borderRadius:8,background:ps.bg+"16",padding:"9px 9px"}}>
                               <div style={{display:'flex',alignItems:'flex-start',gap:6}}>
-                                <div className="roster-person-name" title={emp.name} style={{flex:1,minWidth:0,fontSize:12,fontWeight:850,color:C.text}}>{emp.name}</div>
+                                <div className="roster-person-name" title={emp.name} style={{flex:1,minWidth:0,fontSize:11,fontWeight:850,color:C.text}}>{emp.name}</div>
                                 <button onClick={()=>removeSlot(dk,activeSite,sl.empId)} aria-label={t("Remove {name}",{name:emp.name})} title={t("Remove shift")}
                                   style={{width:34,height:34,background:C.card,border:`1px solid ${C.border}`,borderRadius:8,cursor:"pointer",color:C.muted,fontSize:18,lineHeight:1,fontFamily:"inherit",flexShrink:0,touchAction:'manipulation'}}>×</button>
                               </div>
                               <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:6,flexWrap:'wrap'}}>
                                 <Badge label={t(emp.role==='cleaner'?'Cleaner':emp.role==='security'?'Security':'Supervisor')} color={employeeColor}/>
-                                <div style={{fontSize:14,fontWeight:850,color:ps.color,whiteSpace:'nowrap'}}>{sl.start}–{sl.end}</div>
+                                <div style={{fontSize:12,fontWeight:850,color:ps.color,whiteSpace:'nowrap'}}>{sl.start}–{sl.end}</div>
                               </div>
                             </div>
                           ) : null;
@@ -385,7 +385,7 @@ export function Roster() {
                                       </div>
 
                                       <div style={{minWidth:0,flex:1}}>
-                                        <div className="roster-person-name" title={emp.name} style={{fontSize:12,fontWeight:800,color:C.text}}>{emp.name}</div>
+                                        <div className="roster-person-name" title={emp.name} style={{fontSize:11,fontWeight:800,color:C.text}}>{emp.name}</div>
                                         <div style={{marginTop:4}}><Badge label={t(emp.role==='cleaner'?'Cleaner':emp.role==='security'?'Security':'Supervisor')} color={employeeColor}/></div>
                                       </div>
 
@@ -404,7 +404,7 @@ export function Roster() {
                                     </div>
 
                                     <div style={{
-                                      fontSize:15,fontWeight:800,
+                                      fontSize:13,fontWeight:800,
                                       color:ps.color,marginTop:2
                                     }}>
                                       {sl.start} – {sl.end}

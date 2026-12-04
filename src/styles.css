@@ -226,7 +226,7 @@ button { touch-action: manipulation; }
   .roster-employee-header { flex-direction: column; }
   .roster-employee-header > input { width: 100% !important; }
   .roster-employee-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; max-height: min(32dvh, 260px) !important; }
-  .roster-employee-grid button { min-height: 58px !important; padding: 8px !important; }
+  .roster-employee-grid button { min-height: 50px !important; padding: 6px !important; }
   .roster-day-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
   .roster-assign-action { min-height: 46px; font-size: 11px; }
 }
